@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>职业训练台 原型图</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --panel-2: #f2f4f8;
+      --line: #d8dde8;
+      --line-strong: #c5ccda;
+      --text: #172033;
+      --muted: #5c667a;
+      --accent: #2d6cdf;
+      --accent-2: #16a085;
+      --warn: #b86b00;
+      --shadow: 0 8px 28px rgba(23, 32, 51, 0.06);
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+    .nav {
+      background: #111827;
+      color: #fff;
+      padding: 18px 14px;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .brand small {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(255,255,255,.68);
+      margin-top: 4px;
+    }
+    .nav button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(255,255,255,.88);
+      cursor: pointer;
+      font: inherit;
+    }
+    .nav button.active {
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.12);
+      color: #fff;
+    }
+    .nav .meta {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.65);
+      font-size: 12px;
+    }
+    .main {
+      padding: 18px;
+    }
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .topbar .left, .topbar .right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .pill, .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tag.primary { background: #eaf2ff; color: var(--accent); border-color: #cfe0ff; }
+    .tag.good { background: #e9f7f3; color: #0e7a68; border-color: #c8efe6; }
+    .tag.warn { background: #fff3df; color: var(--warn); border-color: #ffe0a8; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 6px 2px 14px;
+    }
+    .page-title h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .page-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      gap: 14px;
+    }
+    .grid-2 { grid-template-columns: 1.2fr .8fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .card, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card h3, .panel h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+    .card-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(#fff, #fbfcfe);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-body { padding: 14px; }
+    .section {
+      border: 1px dashed var(--line-strong);
+      background: #fcfdff;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .section:last-child { margin-bottom: 0; }
+    .section h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+    .list {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--text);
+    }
+    .list li { margin: 5px 0; }
+    .muted { color: var(--muted); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px 12px;
+      font: inherit;
+      color: var(--text);
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.ghost {
+      background: #f8fafc;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .mini {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .mini strong { display: block; margin-bottom: 4px; }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .table th, .table td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 10px 8px;
+      vertical-align: top;
+    }
+    .table th { color: var(--muted); font-weight: 600; background: #fbfcfe; }
+    .stack { display: grid; gap: 12px; }
+    .box {
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px;
+      min-height: 64px;
+    }
+    .big-box { min-height: 140px; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .screen {
+      min-height: 220px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff, #fbfcff);
+      padding: 12px;
+    }
+    .screen-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .screen-3 {
+      grid-template-columns: 1.2fr .8fr;
+    }
+    .screen-4 {
+      grid-template-columns: 220px 1fr 280px;
+    }
+    .screen .pane {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 100px;
+    }
+    .page-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .hide { display: none !important; }
+    @media (max-width: 1200px) {
+      .shell { grid-template-columns: 1fr; }
+      .nav { position: sticky; top: 0; z-index: 5; }
+      .grid-2, .grid-3, .grid-4, .screen-3, .screen-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav">
+      <div class="brand">
+        职业训练台
+        <small>原型图 / MVP 线框</small>
+      </div>
+      <button class="active" data-page="home">首页</button>
+      <button data-page="courses">课程库</button>
+      <button data-page="course-detail">课程详情</button>
+      <button data-page="generate">题目生成</button>
+      <button data-page="practice">练习页</button>
+      <button data-page="review">复习页</button>
+      <button data-page="records">训练记录</button>
+      <div class="meta">
+        单用户 / 本地优先 / SQLite / Agent CLI
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="left">
+          <span class="pill">当前课程：计算机基础</span>
+          <span class="pill">Provider：Claude Codex</span>
+          <span class="pill">保存状态：已同步</span>
+        </div>
+        <div class="right">
+          <span class="tag primary">今日训练 3</span>
+          <span class="tag good">今日复习 5</span>
+          <span class="tag warn">薄弱点 2</span>
+        </div>
+      </div>
+
+      <section id="home" class="page active">
+        <div class="page-title">
+          <div>
+            <h1>首页</h1>
+            <p>今天练什么，今天复习什么，哪里最薄弱。</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>今日训练</h3><span class="tag primary">主入口</span></div>
+              <div class="card-body">
+                <div class="section">
+                  <strong>网络协议 - TCP 三次握手</strong>
+                  <div class="muted">题量：3 | 来源：网络协议 / 第 4 章</div>
+                </div>
+                <div class="section">
+                  <strong>支付业务 - 清结算流程</strong>
+                  <div class="muted">题量：2 | 来源：支付业务 / 第 2 节</div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary">开始今日训练</button>
+                  <button class="btn">查看全部训练</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>今日复习</h3><span class="tag good">优先处理</span></div>
+              <div class="card-body">
+                <table class="table">
+                  <thead><tr><th>题目</th><th>原因</th><th>上次分数</th></tr></thead>
+                  <tbody>
+                    <tr><td>HTTP 与 HTTPS 区别</td><td>连续低分</td><td>62</td></tr>
+                    <tr><td>银行卡清算路径</td><td>到期复习</td><td>78</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>薄弱知识点</h3><span class="tag warn">需要强化</span></div>
+              <div class="card-body">
+                <div class="mini"><strong>TCP 拥塞控制</strong><span class="muted">掌握度 42%</span></div>
+                <div class="mini" style="margin-top:10px;"><strong>支付对账</strong><span class="muted">掌握度 55%</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>最近 AI 讲评</h3></div>
+              <div class="card-body">
+                <div class="box big-box">
+                  <strong>题目：什么是幂等？</strong>
+                  <div class="muted">评分 81，建议补充接口重试场景。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-head"><h3>本周趋势</h3><span class="tag">完成率 68%</span></div>
+          <div class="card-body">
+            <div class="screen">
+              <div class="box big-box">
+                本周训练曲线 / 复习曲线 / 薄弱点下降趋势
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="courses" class="page">
+        <div class="page-title">
+          <div>
+            <h1>课程库</h1>
+            <p>管理课程入口、来源和进度。</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>课程列表</h3><span class="tag primary">新建课程</span></div>
+            <div class="card-body">
+              <table class="table">
+                <thead><tr><th>课程</th><th>状态</th><th>来源</th><th>进度</th></tr></thead>
+                <tbody>
+                  <tr><td>计算机基础</td><td>进行中</td><td>Markdown</td><td>36%</td></tr>
+                  <tr><td>网络协议</td><td>进行中</td><td>URL</td><td>28%</td></tr>
+                  <tr><td>支付业务</td><td>待开始</td><td>手动录入</td><td>4%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>课程详情摘要</h3></div>
+              <div class="card-body">
+                <div class="section"><strong>当前选中：网络协议</strong><div class="muted">最近训练：2026-06-25</div></div>
+                <div class="section"><strong>来源</strong><div class="muted">极客时间文章 / 本地导入</div></div>
+                <div class="btn-row">
+                  <button class="btn primary">进入课程详情</button>
+                  <button class="btn">编辑课程</button>
+                  <button class="btn">归档课程</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>筛选区</h3></div>
+              <div class="card-body">
+                <div class="split">
+                  <div class="box">课程域筛选</div>
+                  <div class="box">状态筛选</div>
+                  <div class="box">来源筛选</div>
+                  <div class="box">更新时间</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="course-detail" class="page">
+        <div class="page-title">
+          <div>
+            <h1>课程详情</h1>
+            <p>章节树、知识点、错题与出题入口都在这里。</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head"><h3>章节树</h3><span class="tag">可展开</span></div>
+            <div class="card-body">
+              <div class="section"><strong>第 1 章 计算机组成</strong><div class="muted">4 个知识点</div></div>
+              <div class="section"><strong>第 2 章 操作系统</strong><div class="muted">6 个知识点</div></div>
+              <div class="section"><strong>第 3 章 网络基础</strong><div class="muted">8 个知识点</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>当前章节</h3><span class="tag good">掌握度 52%</span></div>
+            <div class="card-body">
+              <div class="section">
+                <strong>知识点</strong>
+                <ul class="list">
+                  <li>TCP 拥塞控制</li>
+                  <li>三次握手与四次挥手</li>
+                  <li>HTTP 缓存机制</li>
+                </ul>
+              </div>
+              <div class="section">
+                <strong>章节备注</strong>
+                <div class="box">补充你自己的理解、易错点、面试说法。</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>右侧辅助区</h3></div>
+            <div class="card-body">
+              <div class="section"><strong>最近错题</strong><div class="muted">3 道</div></div>
+              <div class="section"><strong>最近练习</strong><div class="muted">2 次</div></div>
+              <div class="section"><strong>章节状态</strong><div class="muted">进行中</div></div>
+              <div class="btn-row">
+                <button class="btn primary">生成题目</button>
+                <button class="btn">补充知识点</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="generate" class="page">
+        <div class="page-title">
+          <div>
+            <h1>题目生成</h1>
+            <p>先生成草稿，再编辑、确认入库。</p>
+          </div>
+        </div>
+
+        <div class="screen screen-4">
+          <div class="pane">
+            <h3>生成参数</h3>
+            <div class="stack" style="margin-top:12px;">
+              <div class="box">章节：TCP 三次握手</div>
+              <div class="box">题型：简答题 / 场景分析 / 面试向</div>
+              <div class="box">难度：中</div>
+              <div class="box">数量：5</div>
+              <button class="btn primary">开始生成</button>
+            </div>
+          </div>
+          <div class="pane">
+            <h3>题目预览</h3>
+            <div class="stack" style="margin-top:12px;">
+              <div class="box">
+                <strong>题目 1</strong>
+                <div class="muted">解释 TCP 三次握手为什么不是两次。</div>
+              </div>
+              <div class="box">
+                <strong>题目 2</strong>
+                <div class="muted">当连接异常重试时，如何说明幂等性与重传的关系。</div>
+              </div>
+            </div>
+          </div>
+          <div class="pane">
+            <h3>编辑区</h3>
+            <div class="stack" style="margin-top:12px;">
+              <div class="box">题面编辑</div>
+              <div class="box">参考答案编辑</div>
+              <div class="box">评分要点编辑</div>
+              <button class="btn primary">确认入库</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="practice" class="page">
+        <div class="page-title">
+          <div>
+            <h1>练习页</h1>
+            <p>作答、评分、讲评、复盘在一页内完成。</p>
+          </div>
+        </div>
+
+        <div class="screen screen-4">
+          <div class="pane">
+            <h3>题目与知识点</h3>
+            <div class="stack" style="margin-top:12px;">
+              <div class="box big-box">
+                <strong>题目：</strong>
+                解释 HTTP 和 HTTPS 的区别，并说明 TLS 在其中的作用。
+              </div>
+              <div class="box">知识点：TLS、证书、加密、握手流程</div>
+            </div>
+          </div>
+          <div class="pane">
+            <h3>作答区</h3>
+            <div class="stack" style="margin-top:12px;">
+              <div class="box big-box">Markdown 作答输入区域</div>
+              <div class="btn-row">
+                <button class="btn">保存草稿</button>
+                <button class="btn primary">提交答案</button>
+              </div>
+            </div>
+          </div>
+          <div class="pane">
+            <h3>AI 讲评</h3>
+            <div class="stack" style="margin-top:12px;">
+              <div class="box">评分：82</div>
+              <div class="box">错因：TLS 作用表述不完整</div>
+              <div class="box">下次复习：2026-06-28</div>
+              <button class="btn">重新作答</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="review" class="page">
+        <div class="page-title">
+          <div>
+            <h1>复习页</h1>
+            <p>明确今天复习什么，以及为什么复习。</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>今日待复习</h3><span class="tag warn">5 条</span></div>
+            <div class="card-body">
+              <table class="table">
+                <thead><tr><th>题目</th><th>原因</th><th>优先级</th></tr></thead>
+                <tbody>
+                  <tr><td>HTTP 与 HTTPS 区别</td><td>连续低分</td><td>高</td></tr>
+                  <tr><td>银行卡清算路径</td><td>到期复习</td><td>中</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>复习详情</h3></div>
+              <div class="card-body">
+                <div class="section"><strong>上次得分</strong><div class="muted">62</div></div>
+                <div class="section"><strong>复习原因</strong><div class="muted">最近两次都低于阈值</div></div>
+                <div class="section"><strong>复习内容</strong><div class="box">复习作答输入区域</div></div>
+                <div class="btn-row">
+                  <button class="btn">跳过</button>
+                  <button class="btn primary">完成复习</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="records" class="page">
+        <div class="page-title">
+          <div>
+            <h1>训练记录</h1>
+            <p>历史作答、讲评、证据和简历语句候选都在这里。</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>历史记录列表</h3><span class="tag">可筛选</span></div>
+            <div class="card-body">
+              <table class="table">
+                <thead><tr><th>日期</th><th>题目</th><th>分数</th><th>标签</th></tr></thead>
+                <tbody>
+                  <tr><td>06-25</td><td>TCP 三次握手</td><td>81</td><td>证据候选</td></tr>
+                  <tr><td>06-24</td><td>支付对账</td><td>72</td><td>薄弱项</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h3>记录详情</h3></div>
+              <div class="card-body">
+                <div class="section"><strong>原始答案</strong><div class="box big-box">用户作答原文</div></div>
+                <div class="section"><strong>AI 讲评</strong><div class="box big-box">AI 原始输出与解析</div></div>
+                <div class="btn-row">
+                  <button class="btn primary">标记为证据</button>
+                  <button class="btn">导出 Markdown</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll('.nav button'));
+    const pages = Array.from(document.querySelectorAll('.page'));
+
+    function showPage(name) {
+      pages.forEach(page => page.classList.toggle('active', page.id === name));
+      buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === name));
+    }
+
+    buttons.forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+  </script>
+</body>
+</html>
