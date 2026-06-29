@@ -1,13 +1,13 @@
-# Career Training Backend MVP
+# Career Training Backend
 
-单用户、本地优先的后端 MVP，使用 Python 标准库、SQLite 和本地文件存储跑通：
+单用户、本地优先的后端服务，使用 Python 标准库、SQLite 和本地文件存储跑通：
 
 `课程 -> 章节/知识点 -> 题目草稿 -> 发布 -> 作答 -> AI 讲评 -> 复习 -> 证据 -> dashboard`
 
 ## 运行
 
 ```bash
-python3 -m backend_mvp.server
+python3 -m backend.server
 ```
 
 默认启动地址：
@@ -37,7 +37,7 @@ python3 -m unittest discover -s tests -v
 ## 冒烟
 
 ```bash
-python3 scripts/smoke_backend_mvp.py
+python3 scripts/smoke_backend.py
 ```
 
 脚本会自动启动临时服务并跑通 13 步主链路。

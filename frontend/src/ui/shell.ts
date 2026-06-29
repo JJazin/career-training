@@ -43,7 +43,7 @@ export function renderShell(content: HTMLElement): HTMLElement {
 
   const right = el('div', { className: 'right' });
   const providerSelect = el('select', { style: 'width:auto;min-width:120px;' }) as HTMLSelectElement;
-  ['claude-codex', 'kimi', 'codewhale'].forEach((p) => {
+  ['fake', 'claude-codex', 'kimi', 'codewhale'].forEach((p) => {
     const opt = el('option', { value: p }, [p]);
     if (p === state.provider) opt.setAttribute('selected', 'selected');
     providerSelect.append(opt);
@@ -65,6 +65,7 @@ export function renderShell(content: HTMLElement): HTMLElement {
       btn.className = items[idx].name === newRoute ? 'active' : '';
     });
     left.childNodes[0].textContent = `当前课程：${newState.currentCourse?.name ?? '未选择课程'}`;
+    left.childNodes[1].textContent = `Provider：${newState.provider}`;
     left.childNodes[2].textContent = `保存状态：${newState.saveStatus === 'synced' ? '已同步' : newState.saveStatus === 'saving' ? '保存中' : '错误'}`;
   });
 

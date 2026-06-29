@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend_mvp.app import create_app
-from backend_mvp.config import AppConfig
+from backend.app import create_app
+from backend.config import AppConfig
 
 
 def request(method: str, url: str, payload: dict | None = None) -> dict:

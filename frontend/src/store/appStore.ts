@@ -11,7 +11,7 @@ interface State {
 
 const state: State = {
   currentCourse: null,
-  provider: 'claude-codex',
+  provider: 'fake',
   saveStatus: 'synced',
   toast: null,
 };

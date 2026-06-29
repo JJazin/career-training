@@ -88,10 +88,11 @@ export function renderReview(params: Record<string, string>): HTMLElement {
       const attempt = state.attempts[selected.attempt_id];
       const scoreField = renderInput('本次得分', String(attempt?.score ?? 80), { type: 'number' });
       const noteField = renderTextarea('复习笔记', '', { rows: 3 });
+      const skipReasonField = renderTextarea('跳过原因', '', { placeholder: '例如：今天已线下复习', rows: 2 });
       detailBody.append(
         el('div', { className: 'section' }, [el('strong', {}, ['上次得分']), el('div', { className: 'muted' }, [String(attempt?.score ?? '-')])]),
         el('div', { className: 'section' }, [el('strong', {}, ['复习原因']), el('div', { className: 'muted' }, [selected.reason])]),
-        el('div', { className: 'section' }, [el('strong', {}, ['复习内容']), scoreField.row, noteField.row]),
+        el('div', { className: 'section' }, [el('strong', {}, ['复习内容']), scoreField.row, noteField.row, skipReasonField.row]),
         el('div', { className: 'btn-row' }, [
           el('button', { className: 'btn' }, ['跳过']),
           el('button', { className: 'btn primary' }, ['完成复习']),
@@ -100,7 +101,7 @@ export function renderReview(params: Record<string, string>): HTMLElement {
       const skipBtn = detailBody.querySelectorAll('button')[0];
       const completeBtn = detailBody.querySelectorAll('button')[1];
       skipBtn.addEventListener('click', () => {
-        const reason = prompt('跳过原因');
+        const reason = skipReasonField.textarea.value.trim();
         if (reason) skip(selected, reason);
       });
       completeBtn.addEventListener('click', () => {

@@ -2,6 +2,7 @@ export function el(tag: string, attrs: Record<string, string> = {}, children: (N
   const node = document.createElement(tag);
   Object.entries(attrs).forEach(([k, v]) => {
     if (k === 'className') node.className = v;
+    else if (k === 'innerHTML') node.innerHTML = v;
     else node.setAttribute(k, v);
   });
   children.forEach((c) => node.append(c));

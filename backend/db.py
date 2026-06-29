@@ -232,6 +232,25 @@ class Database:
             )
         return row
 
+    def update_course(self, course_id: str, payload: dict) -> dict | None:
+        with self.connect() as conn:
+            row = conn.execute("SELECT * FROM courses WHERE id = ?", (course_id,)).fetchone()
+            if row is None:
+                return None
+            updated = dict(row)
+            updated.update({key: payload[key] for key in ("name", "source_type", "source_url", "source_path", "note", "status") if key in payload})
+            updated["updated_at"] = utc_now()
+            conn.execute(
+                """
+                UPDATE courses
+                SET name = :name, source_type = :source_type, source_url = :source_url,
+                    source_path = :source_path, note = :note, status = :status, updated_at = :updated_at
+                WHERE id = :id
+                """,
+                updated,
+            )
+        return self.get_course(course_id)
+
     def list_courses(self) -> list[dict]:
         with self.connect() as conn:
             rows = conn.execute(
@@ -444,7 +463,6 @@ class Database:
                             """,
                             point,
                         )
-            with self.connect() as conn:
                 conn.execute(
                     "UPDATE jobs SET status = 'success', updated_at = ? WHERE id = ?",
                     (utc_now(), job_id),
@@ -842,6 +860,22 @@ class Database:
             row = conn.execute("SELECT * FROM review_tasks WHERE id = ?", (task_id,)).fetchone()
         return dict(row)
 
+    def skip_review(self, task_id: str, reason: str | None) -> dict | None:
+        with self.connect() as conn:
+            task = conn.execute("SELECT * FROM review_tasks WHERE id = ?", (task_id,)).fetchone()
+            if task is None:
+                return None
+            conn.execute(
+                """
+                UPDATE review_tasks
+                SET status = 'skipped', completed_at = ?, skip_reason = ?
+                WHERE id = ?
+                """,
+                (utc_now(), reason, task_id),
+            )
+            row = conn.execute("SELECT * FROM review_tasks WHERE id = ?", (task_id,)).fetchone()
+        return dict(row)
+
     def list_records(self) -> list[dict]:
         with self.connect() as conn:
             rows = conn.execute(
@@ -894,12 +928,13 @@ class Database:
                 dict(row)
                 for row in conn.execute(
                     """
-                    SELECT tr.id, qv.stem AS title, tr.summary AS subtitle
-                    FROM training_records tr
-                    JOIN attempts a ON a.id = tr.attempt_id
-                    JOIN questions q ON q.id = tr.question_id
-                    JOIN question_versions qv ON qv.question_id = q.id AND qv.version_no = a.question_version_no
-                    ORDER BY tr.created_at DESC LIMIT 5
+                    SELECT q.id, qv.stem AS title, c.name || ' / ' || m.title AS subtitle
+                    FROM questions q
+                    JOIN question_versions qv ON qv.question_id = q.id AND qv.version_no = q.published_version_no
+                    JOIN courses c ON c.id = q.course_id
+                    JOIN modules m ON m.id = q.module_id
+                    WHERE q.status = 'published' AND q.published_version_no IS NOT NULL
+                    ORDER BY q.updated_at DESC LIMIT 5
                     """
                 ).fetchall()
             ]

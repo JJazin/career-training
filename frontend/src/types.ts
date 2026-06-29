@@ -143,6 +143,8 @@ export interface Adapter {
   dashboard(): Promise<ApiResponse<Dashboard>>;
   listCourses(): Promise<ApiResponse<Course[]>>;
   createCourse(body: Partial<Course>): Promise<ApiResponse<Course>>;
+  updateCourse(id: string, body: Partial<Course>): Promise<ApiResponse<Course>>;
+  importCourse(id: string, body: { source_path: string }): Promise<ApiResponse<{ job_id: string; source_path: string }>>;
   getCourse(id: string): Promise<ApiResponse<Course & { modules: Module[]; knowledge_points: KnowledgePoint[] }>>;
   archiveCourse(id: string): Promise<ApiResponse<Course>>;
   createModule(courseId: string, body: Partial<Module>): Promise<ApiResponse<Module>>;

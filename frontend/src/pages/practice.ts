@@ -17,8 +17,21 @@ export function renderPractice(params: Record<string, string>): HTMLElement {
 
   async function load() {
     if (!questionId) {
-      state.error = '未选择题目';
-      state.loading = false;
+      state.loading = true;
+      update();
+      try {
+        const dashboard = await call((a) => a.dashboard());
+        const first = dashboard?.today_trainings[0];
+        if (first) {
+          navigate('practice', { question_id: first.id });
+          return;
+        }
+        state.error = '暂无训练题目';
+      } catch (e) {
+        state.error = e instanceof Error ? e.message : '加载失败';
+      } finally {
+        state.loading = false;
+      }
       update();
       return;
     }

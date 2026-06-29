@@ -12,26 +12,26 @@
 
 ## File Map
 
-- Create: `backend_mvp/__init__.py`
-- Create: `backend_mvp/config.py`
-- Create: `backend_mvp/db.py`
-- Create: `backend_mvp/file_store.py`
-- Create: `backend_mvp/agent_adapter.py`
-- Create: `backend_mvp/services.py`
-- Create: `backend_mvp/app.py`
-- Create: `backend_mvp/server.py`
+- Create: `backend/__init__.py`
+- Create: `backend/config.py`
+- Create: `backend/db.py`
+- Create: `backend/file_store.py`
+- Create: `backend/agent_adapter.py`
+- Create: `backend/services.py`
+- Create: `backend/app.py`
+- Create: `backend/server.py`
 - Create: `tests/test_http_api.py`
-- Create: `scripts/smoke_backend_mvp.py`
+- Create: `scripts/smoke_backend.py`
 - Create: `README.md`
 
 ### Task 1: Scaffold the app and prove the first vertical slice
 
 **Files:**
-- Create: `backend_mvp/__init__.py`
-- Create: `backend_mvp/config.py`
-- Create: `backend_mvp/db.py`
-- Create: `backend_mvp/app.py`
-- Create: `backend_mvp/server.py`
+- Create: `backend/__init__.py`
+- Create: `backend/config.py`
+- Create: `backend/db.py`
+- Create: `backend/app.py`
+- Create: `backend/server.py`
 - Test: `tests/test_http_api.py`
 
 - [ ] **Step 1: Write the failing health-check test**
@@ -82,10 +82,10 @@ Expected: both pass.
 ### Task 2: Build course tree and markdown import flows
 
 **Files:**
-- Modify: `backend_mvp/db.py`
-- Modify: `backend_mvp/file_store.py`
-- Modify: `backend_mvp/services.py`
-- Modify: `backend_mvp/app.py`
+- Modify: `backend/db.py`
+- Modify: `backend/file_store.py`
+- Modify: `backend/services.py`
+- Modify: `backend/app.py`
 - Test: `tests/test_http_api.py`
 
 - [ ] **Step 1: Write the failing tree test**
@@ -137,10 +137,10 @@ Expected: both pass.
 ### Task 3: Build question generation, publish, attempts, and AI review
 
 **Files:**
-- Create: `backend_mvp/agent_adapter.py`
-- Modify: `backend_mvp/file_store.py`
-- Modify: `backend_mvp/services.py`
-- Modify: `backend_mvp/app.py`
+- Create: `backend/agent_adapter.py`
+- Modify: `backend/file_store.py`
+- Modify: `backend/services.py`
+- Modify: `backend/app.py`
 - Test: `tests/test_http_api.py`
 
 - [ ] **Step 1: Write the failing question draft test**
@@ -217,9 +217,9 @@ Expected: all pass.
 ### Task 4: Build review completion, evidence, records, dashboard, smoke flow, and docs
 
 **Files:**
-- Modify: `backend_mvp/services.py`
-- Modify: `backend_mvp/app.py`
-- Create: `scripts/smoke_backend_mvp.py`
+- Modify: `backend/services.py`
+- Modify: `backend/app.py`
+- Create: `scripts/smoke_backend.py`
 - Create: `README.md`
 - Test: `tests/test_http_api.py`
 
@@ -270,7 +270,7 @@ Run through:
 
 - [ ] **Step 6: Document run/test/smoke commands**
 
-Document `python3 -m backend_mvp.server`, `python3 -m unittest -v`, and `python3 scripts/smoke_backend_mvp.py`.
+Document `python3 -m backend.server`, `python3 -m unittest -v`, and `python3 scripts/smoke_backend.py`.
 
 - [ ] **Step 7: Run the full suite**
 
@@ -279,5 +279,5 @@ Expected: all tests pass.
 
 - [ ] **Step 8: Run the smoke script**
 
-Run: `python3 scripts/smoke_backend_mvp.py`
+Run: `python3 scripts/smoke_backend.py`
 Expected: exits 0 after the 13-step flow.

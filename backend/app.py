@@ -4,12 +4,12 @@ import json
 import sqlite3
 import traceback
 
-from backend_mvp.agent_adapter import AgentAdapter, FakeAgentAdapter, RealAgentAdapter
-from backend_mvp.config import AppConfig
-from backend_mvp.db import Database
-from backend_mvp.errors import ApiError
-from backend_mvp.file_store import FileStore
-from backend_mvp.services import Services
+from backend.agent_adapter import AgentAdapter, FakeAgentAdapter, RealAgentAdapter
+from backend.config import AppConfig
+from backend.db import Database
+from backend.errors import ApiError
+from backend.file_store import FileStore
+from backend.services import Services
 
 
 def ok(data: dict, status: str = "200 OK"):
@@ -30,7 +30,7 @@ CORS_HEADERS = [
 def json_response(start_response, status: str, payload: dict):
     encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     start_response(status, [("Content-Type", "application/json; charset=utf-8"), *CORS_HEADERS])
-    return [encoded]
+    return iter([encoded])
 
 
 def read_json(environ) -> dict:

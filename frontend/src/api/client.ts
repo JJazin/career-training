@@ -1,7 +1,10 @@
 import type { Adapter, ApiResponse } from '../types';
 import { mockAdapter } from './mockAdapter';
+import { realAdapter } from './realAdapter';
+import { getState } from '../store/appStore';
 
-let adapter: Adapter = mockAdapter;
+const useReal = import.meta.env.VITE_USE_REAL_API === '1';
+let adapter: Adapter = useReal ? realAdapter : mockAdapter;
 
 export function setAdapter(a: Adapter) {
   adapter = a;
@@ -46,6 +49,10 @@ export async function query<T>(state: { data: T | null; loading: boolean; error:
     state.loading = false;
   }
   onUpdate();
+}
+
+export function providerHeader() {
+  return { 'X-Agent-Provider': getState().provider };
 }
 
 export { mockAdapter };

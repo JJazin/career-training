@@ -140,6 +140,22 @@ export const mockAdapter: Adapter = {
     return ok(course);
   },
 
+  updateCourse: async (id, body) => {
+    const course = courses.find((c) => c.id === id);
+    if (!course) return fail('NOT_FOUND', '课程不存在');
+    Object.assign(course, { ...body, updated_at: now() });
+    return ok(course);
+  },
+
+  importCourse: async (id, body) => {
+    const course = courses.find((c) => c.id === id);
+    if (!course) return fail('NOT_FOUND', '课程不存在');
+    course.source_type = 'markdown';
+    course.source_path = body.source_path;
+    course.updated_at = now();
+    return ok({ job_id: uid('job'), source_path: body.source_path });
+  },
+
   getCourse: async (id) => {
     const course = courses.find((c) => c.id === id);
     if (!course) return fail('NOT_FOUND', '课程不存在');

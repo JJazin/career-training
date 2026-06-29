@@ -4,14 +4,14 @@ import json
 import shutil
 from pathlib import Path
 
-from backend_mvp.agent_adapter import FakeAgentAdapter
-from backend_mvp.db import Database
-from backend_mvp.errors import ApiError
-from backend_mvp.file_store import FileStore
+from backend.agent_adapter import FakeAgentAdapter
+from backend.db import Database
+from backend.errors import ApiError
+from backend.file_store import FileStore
 
 
 class Services:
-    def __init__(self, db: Database, file_store: FileStore, adapter: FakeAgentAdapter):
+    def __init__(self, db: Database, file_store: FileStore, adapter):
         self.db = db
         self.file_store = file_store
         self.adapter = adapter
@@ -33,6 +33,9 @@ class Services:
 
     def create_course(self, payload: dict) -> dict:
         return self.db.create_course(payload)
+
+    def update_course(self, course_id: str, payload: dict) -> dict | None:
+        return self.db.update_course(course_id, payload)
 
     def list_courses(self) -> dict:
         return {"items": self.db.list_courses()}
@@ -87,18 +90,29 @@ class Services:
             raise ApiError("404 Not Found", "NOT_FOUND", "知识点不存在", missing)
         if not knowledge_points:
             knowledge_points = self.db.list_knowledge_points(payload["module_id"])
+        question_type = payload.get("question_type", "short_answer")
+        if isinstance(question_type, list):
+            question_type = question_type[0] if question_type else "short_answer"
         adapter_payload = {
             "course_id": course_id,
             "module_id": payload["module_id"],
             "module_title": module["title"],
             "knowledge_point_titles": [item["title"] for item in knowledge_points if item],
-            "question_type": payload.get("question_type", "short_answer"),
+            "question_type": question_type,
             "difficulty": payload.get("difficulty", "medium"),
             "count": payload.get("count", 1),
         }
         job_id = self.db.create_job(course_id, "generate_questions", json.dumps(adapter_payload, ensure_ascii=False))
         result = self.adapter.generate_questions(adapter_payload)
         self.db.log_agent_invocation(job_id, self.adapter.provider, self.adapter.cli_name, result)
+        if result.status != "success" or result.parsed_output is None:
+            self.db.finish_job(job_id, "failed", result.error_message)
+            raise ApiError(
+                "422 Unprocessable Entity",
+                "AI_CALL_FAILED",
+                "AI 出题失败",
+                result.error_message or "agent returned no parsed output",
+            )
         items = []
         for generated in result.parsed_output["items"]:
             question = self.db.create_question(
@@ -145,7 +159,7 @@ class Services:
         attempt = self.db.get_attempt(attempt_id)
         if attempt is None:
             raise ApiError("404 Not Found", "NOT_FOUND", "作答不存在", attempt_id)
-        job_id = self.db.create_job(None, "review_attempt", json.dumps({"attempt_id": attempt_id}, ensure_ascii=False))
+        job_id = self.db.create_job(None, "review_attempt", json.dumps({"attempt_id": attempt_id, "provider": payload.get("provider")}, ensure_ascii=False))
         result = self.adapter.review_attempt({**payload, "answer_text": attempt["answer_text"]})
         self.db.log_agent_invocation(job_id, self.adapter.provider, self.adapter.cli_name, result)
         review = self.db.create_ai_review(attempt_id, self.adapter.provider, result, result.parsed_output)
@@ -172,6 +186,9 @@ class Services:
 
     def complete_review(self, task_id: str, payload: dict) -> dict | None:
         return self.db.complete_review(task_id, payload.get("score"), payload.get("note"))
+
+    def skip_review(self, task_id: str, payload: dict) -> dict | None:
+        return self.db.skip_review(task_id, payload.get("reason"))
 
     def list_records(self) -> dict:
         return {"items": self.db.list_records()}

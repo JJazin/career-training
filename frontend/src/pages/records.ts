@@ -1,10 +1,12 @@
 import type { TrainingRecord, Question, Attempt, AIReview } from '../types';
 import { call } from '../api/client';
 import { renderCard, renderEmpty, renderError, renderLoading, renderTable, el, toast } from '../ui/common';
+import { renderTextarea } from '../ui/forms';
 import { renderMarkdown, downloadMarkdown } from '../utils/markdown';
 
 export function renderRecords(): HTMLElement {
   const wrap = el('div');
+  const evidenceTitle = renderTextarea('证据标题', '能力证据', { rows: 2 });
   const state = {
     records: [] as TrainingRecord[],
     details: {} as Record<string, { question?: Question; attempt?: Attempt & { review?: AIReview } }>,
@@ -38,7 +40,7 @@ export function renderRecords(): HTMLElement {
   }
 
   async function markEvidence(record: TrainingRecord) {
-    const title = prompt('证据标题') || '能力证据';
+    const title = evidenceTitle.textarea.value.trim() || '能力证据';
     await call((a) => a.createEvidence({
       training_record_id: record.id,
       title,
@@ -125,6 +127,7 @@ export function renderRecords(): HTMLElement {
             el('div', {}, [`建议：${d?.attempt?.review?.suggestion ?? '-'}`]),
           ]),
         ]),
+        evidenceTitle.row,
         el('div', { className: 'btn-row' }, [
           el('button', { className: 'btn primary' }, ['标记为证据']),
           el('button', { className: 'btn' }, ['导出 Markdown']),
