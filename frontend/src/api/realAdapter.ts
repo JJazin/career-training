@@ -1,11 +1,16 @@
 import type { Adapter, ApiResponse } from '../types';
+import { providerHeader } from './client';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8765';
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
+  const headers: Record<string, string> = { ...providerHeader() };
+  if (method !== 'GET') {
+    headers['Content-Type'] = 'application/json';
+  }
   const res = await fetch(`${API_BASE}${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   return res.json() as Promise<ApiResponse<T>>;
@@ -16,6 +21,8 @@ export const realAdapter: Adapter = {
   dashboard: () => request('GET', '/dashboard'),
   listCourses: () => request('GET', '/courses'),
   createCourse: (body) => request('POST', '/courses', body),
+  updateCourse: (id, body) => request('PATCH', `/courses/${id}`, body),
+  importCourse: (id, body) => request('POST', `/courses/${id}/import`, body),
   getCourse: (id) => request('GET', `/courses/${id}`),
   archiveCourse: (id) => request('POST', `/courses/${id}/archive`),
   createModule: (courseId, body) => request('POST', `/courses/${courseId}/modules`, body),

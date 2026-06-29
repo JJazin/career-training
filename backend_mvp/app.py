@@ -4,7 +4,7 @@ import json
 import sqlite3
 import traceback
 
-from backend_mvp.agent_adapter import FakeAgentAdapter
+from backend_mvp.agent_adapter import AgentAdapter, FakeAgentAdapter, RealAgentAdapter
 from backend_mvp.config import AppConfig
 from backend_mvp.db import Database
 from backend_mvp.errors import ApiError
@@ -20,9 +20,16 @@ def fail(code: str, message: str, detail: str, status: str):
     return status, {"success": False, "data": None, "error": {"code": code, "message": message, "detail": detail}}
 
 
+CORS_HEADERS = [
+    ("Access-Control-Allow-Origin", "*"),
+    ("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS"),
+    ("Access-Control-Allow-Headers", "Content-Type, X-Agent-Provider"),
+]
+
+
 def json_response(start_response, status: str, payload: dict):
     encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    start_response(status, [("Content-Type", "application/json; charset=utf-8"), ("Content-Length", str(len(encoded)))])
+    start_response(status, [("Content-Type", "application/json; charset=utf-8"), *CORS_HEADERS])
     return [encoded]
 
 
@@ -38,14 +45,32 @@ def create_app(config: AppConfig):
     config.ensure_dirs()
     file_store = FileStore(config.data_dir)
     db = Database(config.db_path)
-    adapter = FakeAgentAdapter(file_store, config.agent_cli, config.default_provider)
-    services = Services(db, file_store, adapter)
+
+    adapters: dict[str, AgentAdapter] = {}
+
+    def get_adapter(provider: str):
+        adapter = adapters.get(provider)
+        if adapter is None:
+            adapter = (
+                FakeAgentAdapter(file_store, config.agent_cli, provider)
+                if provider == "fake"
+                else RealAgentAdapter(file_store, config.agent_cli, provider)
+            )
+            adapters[provider] = adapter
+        return adapter
 
     def app(environ, start_response):
         method = environ["REQUEST_METHOD"].upper()
         path = environ.get("PATH_INFO", "")
+        if method == "OPTIONS":
+            start_response("200 OK", CORS_HEADERS)
+            return []
         try:
             body = read_json(environ) if method in {"POST", "PATCH"} else {}
+            if "HTTP_X_AGENT_PROVIDER" in environ:
+                body = {**body, "provider": environ["HTTP_X_AGENT_PROVIDER"]}
+            provider = body.get("provider") or config.default_provider
+            services = Services(db, file_store, get_adapter(provider))
             status, payload = dispatch(services, config, method, path, body)
         except FileNotFoundError as exc:
             status, payload = fail("FILE_NOT_FOUND", "导入文件不存在", str(exc), "404 Not Found")
@@ -73,6 +98,9 @@ def dispatch(services: Services, config: AppConfig, method: str, path: str, body
         return ok(services.create_course(body), "201 Created")
     if method == "GET" and path == "/courses":
         return ok(services.list_courses())
+    if len(parts) == 2 and parts[0] == "courses" and method == "PATCH":
+        course = services.update_course(parts[1], body)
+        return ok(course) if course else fail("NOT_FOUND", "课程不存在", parts[1], "404 Not Found")
     if len(parts) == 3 and parts[0] == "courses" and parts[2] == "archive" and method == "POST":
         course = services.archive_course(parts[1])
         return ok(course) if course else fail("NOT_FOUND", "课程不存在", parts[1], "404 Not Found")
@@ -124,6 +152,9 @@ def dispatch(services: Services, config: AppConfig, method: str, path: str, body
         return ok(services.list_review_today())
     if len(parts) == 3 and parts[0] == "review" and parts[2] == "complete" and method == "POST":
         task = services.complete_review(parts[1], body)
+        return ok(task) if task else fail("NOT_FOUND", "复习任务不存在", parts[1], "404 Not Found")
+    if len(parts) == 3 and parts[0] == "review" and parts[2] == "skip" and method == "POST":
+        task = services.skip_review(parts[1], body)
         return ok(task) if task else fail("NOT_FOUND", "复习任务不存在", parts[1], "404 Not Found")
     if method == "GET" and path == "/records":
         return ok(services.list_records())
